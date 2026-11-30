@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2, Unplug } from 'lucide-react'
+import { Analytics } from '@vercel/analytics/react'
 import { TopNavigation, type ViewId } from './components/TopNavigation'
 import { EmptyState } from './components/EmptyState'
 import { TableView, type Doc } from './components/TableView'
@@ -525,6 +526,7 @@ export default function App() {
       {modal === 'shortcuts' && <KeyboardShortcutsModal onClose={() => setModal(null)} />}
       {modal === 'about' && <AboutModal onClose={() => setModal(null)} />}
       <Toaster />
+      <Analytics />
     </div>
   )
 }

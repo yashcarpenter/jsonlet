@@ -1,7 +1,6 @@
-import { useState, type ComponentProps } from 'react'
-import { ArrowDown, ArrowUp, FilterX, ListFilter, X } from 'lucide-react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
+import { ArrowDown, ArrowUp, FilterX, Info, ListFilter, Rows3, X } from 'lucide-react'
 import { Button, IconButton, Popover } from './ui'
-import { Rows3 } from 'lucide-react'
 import type { Density } from './DataTable'
 import { GlobalSearch } from './GlobalSearch'
 import { ColumnManager } from './ColumnManager'
@@ -24,6 +23,8 @@ type Props = {
   density: Density
   onCycleDensity: () => void
   compact?: boolean
+  summary?: ReactNode
+  notes?: string[]
   columnManager: ComponentProps<typeof ColumnManager>
   exportMenu: ComponentProps<typeof ExportMenu>
 }
@@ -97,11 +98,36 @@ export function TableToolbar(p: Props) {
   const total = active.length + (p.query ? 1 : 0)
 
   return (
-    <div className={p.compact ? 'border-b border-line bg-surface px-2 py-1.5' : 'border-b border-line bg-surface px-3 py-2 sm:px-4'}>
+    <div className={p.compact ? 'border-b border-line bg-surface px-2 py-1.5' : 'border-b border-line bg-surface px-3 py-1.5 sm:px-4'}>
       <div className="flex flex-wrap items-center gap-2">
         <GlobalSearch value={p.query} onChange={p.onQuery} matches={p.matches} compact={p.compact} />
         <FilterMenu cols={p.cols} filters={p.filters} onSetFilter={p.onSetFilter} />
         <ColumnManager {...p.columnManager} />
+        {p.summary}
+        {p.notes && p.notes.length > 0 && (
+          <Popover
+            width={380}
+            trigger={(trigger) => (
+              <IconButton label="Table transformation details" active={trigger.open} {...trigger}>
+                <Info size={14} />
+              </IconButton>
+            )}
+          >
+            {() => (
+              <div className="p-3">
+                <h3 className="mb-2 text-[11px] font-semibold tracking-wide text-muted uppercase">How this table was built</h3>
+                <ul className="space-y-2 text-[12.5px] leading-relaxed text-muted">
+                  {p.notes!.map((note) => (
+                    <li key={note} className="flex gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                      <span>{note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Popover>
+        )}
         {total > 0 && (
           <Button size="sm" variant="ghost" onClick={p.onClearFilters}>
             <FilterX size={13} /> Clear filters <span className="text-muted">({total})</span>

@@ -6,7 +6,7 @@ import { cn, lsGet, lsSet } from '../lib/util'
 
 export type QuerySample = { base: string; arrayRoot: boolean; key: string; numKey?: string; numVal?: number }
 
-type Props = { root: unknown; sample: QuerySample; active: boolean; /** Live number of results; follows edits to the JSON. */ count?: number | null; onRun: (expr: string, data: unknown) => void; onClear: () => void }
+type Props = { root: unknown; sample: QuerySample; active: boolean; /** Live number of results; follows edits to the JSON. */ count?: number | null; onRun: (expr: string, data: unknown) => void; onClear: () => void; onClose: () => void }
 
 const HIST = 'jx-query-history'
 const loadHistory = (): string[] => {
@@ -18,7 +18,7 @@ const loadHistory = (): string[] => {
   }
 }
 
-export function QueryBar({ root, sample, active, count: liveCount, onRun, onClear }: Props) {
+export function QueryBar({ root, sample, active, count: liveCount, onRun, onClear, onClose }: Props) {
   const [q, setQ] = useState('')
   const [err, setErr] = useState<string | null>(null)
   const [count, setCount] = useState<number | null>(null)
@@ -59,7 +59,7 @@ export function QueryBar({ root, sample, active, count: liveCount, onRun, onClea
   return (
     <div className="border-b border-line bg-surface px-3 py-1.5 sm:px-4">
       <div className="flex items-center gap-2">
-        <label className={cn('flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border bg-bg px-2.5 transition-colors focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15', err ? 'border-error/60' : active ? 'border-accent/50' : 'border-line')}>
+        <label className={cn('flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border bg-bg px-3 transition-colors focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15', err ? 'border-error/60' : active ? 'border-accent/50' : 'border-line')}>
           <SquareTerminal size={14} className={cn('shrink-0', active ? 'text-accent' : 'text-muted')} />
           <input
             id="query-input"
@@ -77,7 +77,7 @@ export function QueryBar({ root, sample, active, count: liveCount, onRun, onClea
             aria-invalid={!!err}
             spellCheck={false}
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent font-mono text-[12.5px] text-ink outline-none placeholder:text-muted"
+            className="min-w-0 flex-1 bg-transparent font-mono text-[13.5px] text-ink outline-none placeholder:text-muted"
           />
           {!q && (
             <span className="hidden shrink-0 items-center gap-1 text-muted sm:flex">
@@ -145,6 +145,9 @@ export function QueryBar({ root, sample, active, count: liveCount, onRun, onClea
             <X size={13} /> <span className="hidden sm:inline">Clear query</span>
           </Button>
         )}
+        <IconButton label="Hide JSONPath query" onClick={onClose}>
+          <X size={14} />
+        </IconButton>
       </div>
       {err && (
         <p role="alert" className="mt-1 text-[12px] text-error">

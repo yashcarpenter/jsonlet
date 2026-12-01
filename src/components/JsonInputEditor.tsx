@@ -7,7 +7,7 @@ import { Decoration, EditorView, type DecorationSet } from '@codemirror/view'
 import { EditorState, StateEffect, StateField } from '@codemirror/state'
 import { foldedRanges, unfoldAll } from '@codemirror/language'
 import { locatePath, type Segment } from '../lib/locate'
-import { Wrench, ClipboardPaste, ClipboardCheck, Maximize2, Minimize2, Eraser, WandSparkles, Minimize, CheckCircle2, AlertCircle, FileJson } from 'lucide-react'
+import { Wrench, ClipboardPaste, ClipboardCheck, Copy, Maximize2, Minimize2, Eraser, WandSparkles, Minimize, CheckCircle2, AlertCircle, FileJson } from 'lucide-react'
 import { Button, IconButton, Popover } from './ui'
 import { findJsonError, parseJsonLines, type JsonError } from '../lib/json'
 import { SAMPLES } from '../lib/samples'
@@ -146,44 +146,46 @@ export function JsonInputEditor({ value, onChange, validation, dark, expanded, o
   }
 
   return (
-    <div className={cn('overflow-hidden bg-surface', fill ? 'flex h-full flex-col' : 'rounded-xl border border-line shadow-sm focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15')}>
-      <div className="flex flex-wrap items-center gap-1 border-b border-line bg-sunken/60 px-2 py-1.5">
-        <span className="mr-1 ml-1 hidden items-center gap-1.5 text-[12px] font-medium text-muted sm:flex">
-          <FileJson size={14} /> JSON
-        </span>
-        <Button size="sm" variant="ghost" onClick={paste}>
-          <ClipboardPaste size={13} /> Paste
-        </Button>
-        <IconButton
-          label={`Auto-format pasted JSON: ${autoFmt ? 'on' : 'off'}`}
-          active={autoFmt}
-          onClick={() => {
-            const next = !autoFmt
-            setAutoFmt(next)
-            lsSet('jx-autoformat', next ? '1' : '0')
-            toast(next ? 'Pasted JSON will be formatted automatically.' : 'Pasted JSON will be left exactly as copied.', 'info')
-          }}
-        >
-          <ClipboardCheck size={14} />
-        </IconButton>
-        <Button size="sm" variant="ghost" onClick={() => format(2)} disabled={validation.status !== 'valid' || !!validation.jsonl} title="Pretty-print JSON">
-          <WandSparkles size={13} /> <span className="hidden sm:inline">Format</span>
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => format(undefined)} disabled={validation.status !== 'valid' || !!validation.jsonl} title="Minify JSON">
-          <Minimize size={13} /> <span className="hidden sm:inline">Minify</span>
-        </Button>
-        {validation.status === 'invalid' && (
-          <Button size="sm" variant="ghost" onClick={repair} title="Fix comments, single quotes, unquoted keys, trailing commas and Python literals" className="text-warn">
-            <Wrench size={13} /> Repair
+    <div className={cn('jx-editor-shell overflow-hidden bg-surface', fill ? 'flex h-full flex-col' : 'rounded-xl border border-line shadow-sm focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15')}>
+      <div className="jx-editor-toolbar flex shrink-0 items-center border-b border-line bg-sunken/60 px-2 py-1.5">
+        <div className="jx-editor-toolbar-actions flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+          <span className="jx-editor-doc-label mr-1 ml-1 inline-flex h-7 shrink-0 items-center gap-1.5 text-[12px] font-medium text-muted">
+            <FileJson size={14} /> <span>JSON</span>
+          </span>
+          <Button size="sm" variant="ghost" onClick={paste} title="Paste JSON" aria-label="Paste JSON">
+            <ClipboardPaste size={13} /> <span className="jx-editor-action-label">Paste</span>
           </Button>
-        )}
-        <Button size="sm" variant="ghost" onClick={() => copyText(value, 'JSON copied')} disabled={!value}>
-          Copy
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => onChange('')} disabled={!value}>
-          <Eraser size={13} /> <span className="hidden sm:inline">Clear</span>
-        </Button>
-        <div className="ml-auto flex items-center gap-1">
+          <IconButton
+            label={`Auto-format pasted JSON: ${autoFmt ? 'on' : 'off'}`}
+            active={autoFmt}
+            onClick={() => {
+              const next = !autoFmt
+              setAutoFmt(next)
+              lsSet('jx-autoformat', next ? '1' : '0')
+              toast(next ? 'Pasted JSON will be formatted automatically.' : 'Pasted JSON will be left exactly as copied.', 'info')
+            }}
+          >
+            <ClipboardCheck size={14} />
+          </IconButton>
+          <Button size="sm" variant="ghost" onClick={() => format(2)} disabled={validation.status !== 'valid' || !!validation.jsonl} title="Pretty-print JSON" aria-label="Format JSON">
+            <WandSparkles size={13} /> <span className="jx-editor-action-label">Format</span>
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => format(undefined)} disabled={validation.status !== 'valid' || !!validation.jsonl} title="Minify JSON" aria-label="Minify JSON">
+            <Minimize size={13} /> <span className="jx-editor-action-label">Minify</span>
+          </Button>
+          {validation.status === 'invalid' && (
+            <Button size="sm" variant="ghost" onClick={repair} title="Fix comments, single quotes, unquoted keys, trailing commas and Python literals" aria-label="Repair JSON" className="text-warn">
+              <Wrench size={13} /> <span className="jx-editor-action-label">Repair</span>
+            </Button>
+          )}
+          <Button size="sm" variant="ghost" onClick={() => copyText(value, 'JSON copied')} disabled={!value} title="Copy JSON" aria-label="Copy JSON">
+            <Copy size={13} /> <span className="jx-editor-action-label">Copy</span>
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => onChange('')} disabled={!value} title="Clear editor" aria-label="Clear editor">
+            <Eraser size={13} /> <span className="jx-editor-action-label">Clear</span>
+          </Button>
+        </div>
+        <div className="ml-2 flex shrink-0 items-center gap-1 border-l border-line pl-2">
           <Popover
             align="end"
             width={300}

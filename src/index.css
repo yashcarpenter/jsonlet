@@ -205,3 +205,172 @@ mark.hl {
     transition: none !important;
   }
 }
+
+/* Header layouts respond to the width of their pane, not the browser viewport. */
+.jx-editor-shell,
+.jx-workspace-header {
+  container-type: inline-size;
+}
+
+.jx-editor-toolbar-actions {
+  scrollbar-width: none;
+}
+.jx-editor-toolbar-actions::-webkit-scrollbar {
+  display: none;
+}
+
+@container (max-width: 620px) {
+  .jx-editor-action-label,
+  .jx-editor-doc-label > span {
+    display: none;
+  }
+  .jx-editor-doc-label {
+    width: 1.75rem;
+    justify-content: center;
+    margin-inline: 0;
+  }
+  .jx-editor-toolbar-actions button:has(.jx-editor-action-label) {
+    width: 1.75rem;
+    padding-inline: 0;
+  }
+}
+
+@container (max-width: 1180px) {
+  .jx-header-action-label {
+    display: none;
+  }
+  .jx-header-actions button:has(.jx-header-action-label) {
+    width: 1.75rem;
+    padding-inline: 0;
+  }
+}
+
+@container (max-width: 980px) {
+  .jx-header-structure,
+  .jx-header-processed {
+    display: none;
+  }
+}
+
+@container (max-width: 760px) {
+  .jx-header-counts {
+    display: none;
+  }
+}
+
+@container (max-width: 620px) {
+  .jx-workspace-header-row {
+    flex-wrap: wrap;
+    row-gap: 0.375rem;
+  }
+  .jx-header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .jx-header-source {
+    max-width: calc(100% - 5rem);
+  }
+}
+
+/* CodeMirror's default Cmd/Ctrl+F panel is intentionally minimal; make it usable at editor-pane scale. */
+.cm-panels-bottom {
+  border-top: 1px solid var(--c-line) !important;
+  background: var(--c-surface) !important;
+}
+.cm-panel.cm-search {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 2.5rem 0.5rem 0.625rem;
+  background: var(--c-surface) !important;
+  color: var(--c-ink);
+  font-size: 12.5px;
+}
+.cm-panel.cm-search br {
+  flex-basis: 100%;
+  width: 0;
+  height: 0;
+}
+.cm-panel.cm-search input[name='search'],
+.cm-panel.cm-search input[name='replace'] {
+  height: 2.125rem;
+  min-width: 0;
+  flex: 1 1 12rem;
+  border: 1px solid var(--c-line) !important;
+  border-radius: 0.375rem;
+  background: var(--c-bg) !important;
+  color: var(--c-ink) !important;
+  padding: 0 0.625rem !important;
+  font-family: var(--font-mono);
+  font-size: 13px !important;
+  outline: none;
+}
+.cm-panel.cm-search input[name='search']:focus,
+.cm-panel.cm-search input[name='replace']:focus {
+  border-color: color-mix(in srgb, var(--c-accent) 65%, var(--c-line)) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-accent) 15%, transparent);
+}
+.cm-panel.cm-search button:not([name='close']) {
+  height: 2.125rem;
+  border: 1px solid var(--c-line) !important;
+  border-radius: 0.375rem;
+  background: var(--c-sunken) !important;
+  color: var(--c-ink) !important;
+  padding: 0 0.625rem !important;
+  font-family: var(--font-sans);
+  font-size: 12px !important;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+.cm-panel.cm-search button:not([name='close']):hover {
+  border-color: color-mix(in srgb, var(--c-accent) 45%, var(--c-line)) !important;
+  background: var(--c-accent-soft) !important;
+}
+.cm-panel.cm-search label {
+  display: inline-flex;
+  height: 1.75rem;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+.cm-panel.cm-search input[type='checkbox'] {
+  width: 0.875rem;
+  height: 0.875rem;
+  accent-color: var(--c-accent);
+}
+.cm-panel.cm-search button[name='close'] {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  color: var(--c-muted) !important;
+  font-size: 0 !important;
+}
+.cm-panel.cm-search button[name='close']::after {
+  content: '×';
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1;
+}
+.cm-panel.cm-search button[name='close']:hover {
+  background: var(--c-sunken) !important;
+  color: var(--c-ink) !important;
+}
+
+@container (max-width: 620px) {
+  .cm-panel.cm-search input[name='search'],
+  .cm-panel.cm-search input[name='replace'] {
+    max-width: 14rem;
+  }
+  .cm-panel.cm-search button:not([name='close']) {
+    padding-inline: 0.5rem !important;
+  }
+}

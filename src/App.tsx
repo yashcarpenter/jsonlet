@@ -401,7 +401,7 @@ export default function App() {
         if (t.closest('input, textarea, select, .cm-editor, [contenteditable]')) return
         e.preventDefault()
         go('table')
-        setTimeout(() => (document.getElementById('query-input') as HTMLInputElement | null)?.focus(), 30)
+        setTimeout(() => window.dispatchEvent(new Event('jsonlet:open-query')), 30)
       } else if (e.key === '?' && !mod) {
         const t = e.target as HTMLElement
         if (t.closest('input, textarea, select, .cm-editor, [contenteditable]')) return

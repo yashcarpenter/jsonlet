@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import { ChevronsDownUp, ChevronsUpDown, Copy, ListTree, PanelLeftClose, Play, Loader2 } from 'lucide-react'
 import { JsonToolbar } from './JsonToolbar'
-import { DataSummary } from './DataSummary'
 import { JsonStructureSidebar, pathKey } from './JsonStructureSidebar'
 import { TableWorkspace, type WorkspaceApi } from './TableWorkspace'
 import { RowInspector } from './RowInspector'
@@ -103,6 +102,7 @@ export function TableView({ doc, apiRef, onEdit, onReplace, text, onTextChange, 
   }
   const [{ stack, key: activeKey }, setNav] = useState(() => initial(doc.root))
   const [mode, setMode] = useState<'table' | 'tree'>('table')
+  const [queryOpen, setQueryOpen] = useState(false)
   const [flatten, setFlatten] = useState(true)
   const [inspectedId, setInspectedId] = useState<number | null>(null)
   /** A record opened from a table nested inside another table. Tracked by its position in the document, so it
@@ -111,6 +111,23 @@ export function TableView({ doc, apiRef, onEdit, onReplace, text, onTextChange, 
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024)
   const [wsKey, setWsKey] = useState(0)
   const [signal, setSignal] = useState<ExpandSignal>({ n: 0, mode: null })
+
+  const focusQuery = () => setTimeout(() => (document.getElementById('query-input') as HTMLInputElement | null)?.focus(), 30)
+  const toggleQuery = () =>
+    setQueryOpen((open) => {
+      const next = !open
+      if (next) focusQuery()
+      return next
+    })
+
+  useEffect(() => {
+    const open = () => {
+      setQueryOpen(true)
+      focusQuery()
+    }
+    window.addEventListener('jsonlet:open-query', open)
+    return () => window.removeEventListener('jsonlet:open-query', open)
+  }, [])
 
   const sample = useMemo<QuerySample>(() => {
     const p = findBestArrayPath(doc.root) ?? []
@@ -369,9 +386,7 @@ export function TableView({ doc, apiRef, onEdit, onReplace, text, onTextChange, 
     )
   } else {
     body = (
-      <>
-        <DataSummary model={model} />
-        <TableWorkspace
+      <TableWorkspace
           key={wsKey + (flatten ? 'f' : 'n')}
           model={model}
           fileBase={fileBase}
@@ -383,7 +398,6 @@ export function TableView({ doc, apiRef, onEdit, onReplace, text, onTextChange, 
           datasetLabel={current.label}
           apiRef={apiRef}
         />
-      </>
     )
   }
 
@@ -488,18 +502,24 @@ export function TableView({ doc, apiRef, onEdit, onReplace, text, onTextChange, 
           onCopy={() => copyText(JSON.stringify(doc.root, null, 2), 'Full JSON copied')}
           onDownload={() => download(`${fileBase}.json`, JSON.stringify(doc.root, null, 2), 'application/json')}
           onReset={reset}
+          queryOpen={queryOpen}
+          queryActive={!!stack[0].query}
+          onToggleQuery={toggleQuery}
         />
-        <QueryBar
-          root={doc.root}
-          sample={sample}
-          active={!!stack[0].query}
-          count={stack[0].query && Array.isArray(current.data) ? current.data.length : null}
-          onRun={(expr) => go([{ label: expr, query: true, resolve: (r) => runQuery(r, expr) }], '')}
-          onClear={() => {
-            const i = initial(doc.root)
-            go(i.stack, i.key)
-          }}
-        />
+        {queryOpen && (
+          <QueryBar
+            root={doc.root}
+            sample={sample}
+            active={!!stack[0].query}
+            count={stack[0].query && Array.isArray(current.data) ? current.data.length : null}
+            onRun={(expr) => go([{ label: expr, query: true, resolve: (r) => runQuery(r, expr) }], '')}
+            onClear={() => {
+              const i = initial(doc.root)
+              go(i.stack, i.key)
+            }}
+            onClose={() => setQueryOpen(false)}
+          />
+        )}
         {body}
       </div>
       {row && mode === 'table' ? (

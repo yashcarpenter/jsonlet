@@ -43,7 +43,7 @@ export function DocsView() {
         </Section>
 
         <Section title="JSONPath queries">
-          <p>The query bar above the table runs a JSONPath expression against the whole document and shows the result as a table. Press <Kbd>/</Kbd> to focus it. Examples: <Code>$.users[*].name</Code>, <Code>$..city</Code>, <Code>$.users[0:5]</Code>, <Code>$.users[?(@.age &gt; 30 &amp;&amp; @.role == 'admin')]</Code>.</p>
+          <p>Open the JSONPath bar with the terminal icon in the workspace header, or press <Kbd>/</Kbd>. It runs an expression against the whole document and shows the result as a table. Close the bar when you want more room for data; an active query remains indicated in the header. Examples: <Code>$.users[*].name</Code>, <Code>$..city</Code>, <Code>$.users[0:5]</Code>, <Code>$.users[?(@.age &gt; 30 &amp;&amp; @.role == 'admin')]</Code>.</p>
           <p>Filters support <Code>==</Code> <Code>!=</Code> <Code>&lt;</Code> <Code>&lt;=</Code> <Code>&gt;</Code> <Code>&gt;=</Code> <Code>=~ /regex/i</Code>, <Code>&amp;&amp;</Code>, <Code>||</Code>, <Code>!</Code> and <Code>.length</Code>. Use Clear query to return to the default table.</p>
         </Section>
 

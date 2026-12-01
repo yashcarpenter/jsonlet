@@ -14,6 +14,7 @@ import {
 } from '@tanstack/react-table'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Copy, Filter as FilterIcon, FilterX, PanelRight, SearchX, Table2 } from 'lucide-react'
 import { DataTable, type CellMenu, type Density, type OpenCell } from './DataTable'
+import { DataSummary } from './DataSummary'
 import { TableToolbar } from './TableToolbar'
 import { Button, FloatingPanel, IconButton } from './ui'
 import { JsonTreeView } from './JsonTreeView'
@@ -236,6 +237,8 @@ export function TableWorkspace({ model, fileBase, flatten, onFlatten, isInspecte
         density={density}
         onCycleDensity={cycleDensity}
         compact={compact}
+        summary={!compact ? <DataSummary model={model} /> : undefined}
+        notes={notes}
         sorts={sorting}
         onRemoveSort={(id) => setSorting((s) => s.filter((x) => x.id !== id))}
         onClearSorts={() => setSorting([])}
@@ -255,21 +258,6 @@ export function TableWorkspace({ model, fileBase, flatten, onFlatten, isInspecte
         }}
         exportMenu={{ filteredCount, selectedCount: selectedIds.length, onCsv: doCsv, onJson: doJson, onCopy: doCopy, onMarkdown: doMarkdown, onTypeScript: doTs }}
       />
-
-      {notes.length > 0 && !compact && (
-        <details className="group border-b border-line bg-accent-soft/40 px-3 py-1 text-[12px] text-muted sm:px-4">
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 hover:text-ink">
-            <Table2 size={12} className="text-accent" />
-            <span>{notes[0]}</span>
-            {notes.length > 1 && <span className="rounded bg-line px-1 text-[10.5px]">+{notes.length - 1}</span>}
-          </summary>
-          <ul className="mt-1 mb-1 ml-5 list-disc space-y-0.5">
-            {notes.slice(1).map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-        </details>
-      )}
 
       {allHidden ? (
         <div className={cn('flex flex-col items-center justify-center gap-2 bg-surface text-center', compact ? 'p-5' : 'flex-1 p-8')}>
